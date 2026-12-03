@@ -1,7 +1,7 @@
 #
 # MIT License
 #
-# (C) Copyright 2024-2025 Hewlett Packard Enterprise Development LP
+# (C) Copyright 2024-2026 Hewlett Packard Enterprise Development LP
 #
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
@@ -36,7 +36,8 @@ from vtds_base import (
     ContextualError,
     expand_inheritance,
     run,
-    log_paths
+    log_paths,
+    warning_msg,
 )
 from vtds_base.layers.provider import ProviderAPI
 
@@ -55,6 +56,11 @@ from .api_objects import (
 )
 from .common import Common
 from .secret_manager import SecretManager
+
+
+# Network tag put on blades that have external IPs. The Blade
+# Interconnect firewall uses it to target its deny-non-IAP rule.
+PUBLIC_IP_TAG = "vtds-public-ip"
 
 
 class Provider(ProviderAPI):
@@ -187,6 +193,38 @@ class Provider(ProviderAPI):
             keys = self.__read_key_secrets(secret_name)
             self.secret_manager.store(secret_name, safe_dump(keys))
 
+    @staticmethod
+    def __apply_public_ip_policy(blade_class, blade_config):
+        """Make the external interface settings of a blade class
+        consistent with its 'public_ip' setting. Without 'public_ip'
+        there are no external interfaces at all. With it, there is an
+        external interface and the blades are tagged so that the
+        Blade Interconnect firewall blocks all non-IAP ingress to
+        them.
+
+        """
+        if blade_config.get('public_ip', False):
+            if not blade_config.get('access_config'):
+                blade_config['access_config'] = [
+                    {'nat_ip': "", 'network_tier': "PREMIUM"}
+                ]
+            tags = blade_config.get('tags') or []
+            if PUBLIC_IP_TAG not in tags:
+                tags = tags + [PUBLIC_IP_TAG]
+            blade_config['tags'] = tags
+            return
+        if (
+                blade_config.get('access_config') or
+                blade_config.get('ipv6_access_config')
+        ):
+            warning_msg(
+                "virtual blade class '%s' has 'public_ip' set to false, "
+                "ignoring its 'access_config' and 'ipv6_access_config' "
+                "settings" % blade_class
+            )
+        blade_config['access_config'] = []
+        blade_config['ipv6_access_config'] = []
+
     def consolidate(self):
         blade_classes = self.common.get('virtual_blades', None)
         if blade_classes is None:
@@ -208,6 +246,7 @@ class Provider(ProviderAPI):
             blade_config = expand_inheritance(
                 blade_classes, blade_class
             )
+            self.__apply_public_ip_policy(blade_class, blade_config)
             blade_classes[blade_class] = blade_config
         # Expand the inheritance tree for the interconnect types and
         # put the expanded result back into the configuration. That

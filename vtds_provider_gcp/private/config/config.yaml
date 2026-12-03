@@ -249,6 +249,33 @@ provider:
             # blade-interconnect type, set 'delete' to true and it
             # will be dropped in the derived type.
             delete: false
+          deny_non_iap_ingress:
+            name: "deny-non-iap-ingress"
+            description: |
+              block all ingress to blades that have external IPs
+              (tagged 'vtds-public-ip') other than what the higher
+              priority rules allow (IAP and the blade interconnect).
+            disabled: false
+            priority: 65000
+            destination_ranges: null
+            source_ranges:
+              - "0.0.0.0/0"
+            source_tags: null
+            source_service_accounts: null
+            target_tags:
+              - "vtds-public-ip"
+            target_service_accounts: null
+            allow: []
+            deny:
+              - protocol: all
+                ports: []
+            log_config: null
+            # Since we update this information by merging, there is no
+            # native way to remove a map entry in an overlay. To
+            # remove this firewall rule from a derived
+            # blade-interconnect type, set 'delete' to true and it
+            # will be dropped in the derived type.
+            delete: false
         egress_rules:
           unrestricted_external_egress:
             name: "unrestricted-external-egress"
@@ -460,14 +487,81 @@ provider:
       count: 0
       # name_prefix is the prefix for the name of the instance template
       name_prefix: "base"
-      access_config:
-        - nat_ip: ""
-          network_tier: "PREMIUM"
+      # 'public_ip' controls whether blades of this class have external
+      # (public) IP interfaces. When 'false' (the default) blades have
+      # no external interfaces at all and reach the outside world
+      # through Cloud NAT. When 'true' blades get an external
+      # interface and a firewall rule blocks all ingress to them
+      # except from IAP and the blade interconnect. In either case
+      # IAP tunneling is the only way in. When 'public_ip' is 'false'
+      # 'access_config' and 'ipv6_access_config' are ignored. When it
+      # is 'true' and 'access_config' is empty, an ephemeral external
+      # IPv4 address is used.
+      #
+      # To enable public IPs for a blade class, set 'public_ip' to
+      # true for that class in your core configuration overlay (the
+      # base value here is best left 'false' so every derived class
+      # inherits the safer default). For example:
+      #
+      #   provider:
+      #     virtual_blades:
+      #       my-blade-class:
+      #         public_ip: true
+      #
+      # That is all that is required. The provider then:
+      #   - gives each blade of the class an external IPv4 interface
+      #     (an ephemeral address with the PREMIUM network tier unless
+      #     'access_config' says otherwise, see below),
+      #   - adds the 'vtds-public-ip' network tag to the blades so the
+      #     'deny_non_iap_ingress' rule in the blade interconnect
+      #     firewall applies to them. Do not remove that rule or
+      #     set its 'delete' to true unless you intend to expose the
+      #     blades directly: IAP is meant to be the only way in.
+      #
+      # To customize the external IPv4 address (for example to use a
+      # reserved static address or the STANDARD network tier), also
+      # set 'access_config' on the class:
+      #
+      #   provider:
+      #     virtual_blades:
+      #       my-blade-class:
+      #         public_ip: true
+      #         access_config:
+      #           - nat_ip: "203.0.113.10"   # reserved static address
+      #             network_tier: "STANDARD"
+      #
+      # To add an external IPv6 address, also set 'stack_type' in the
+      # class's 'blade_interconnect' to "IPV4_IPV6" and set
+      # 'ipv6_access_config' (below). The firewall rule only blocks
+      # IPv4 ('0.0.0.0/0'); to block IPv6 as well, add a second
+      # rule with a source range of '::/0' under the blade
+      # interconnect's firewall 'ingress_rules', for example:
+      #
+      #   provider:
+      #     blade_interconnects:
+      #       base-interconnect:
+      #         firewall:
+      #           ingress_rules:
+      #             deny_non_iap_ingress_ipv6:
+      #               name: "deny-non-iap-ingress-ipv6"
+      #               priority: 65000
+      #               source_ranges: ["::/0"]
+      #               target_tags: ["vtds-public-ip"]
+      #               allow: []
+      #               deny:
+      #                 - protocol: all
+      #                   ports: []
+      #
+      # Cloud NAT stays in place either way, so blades without a
+      # public IP keep outbound access. Setting 'public_ip' back to
+      # 'false' and redeploying removes the external interfaces.
+      access_config: []
       # hostname is the hostname of the instance(s). If there will be
       # more than one instance of this class, 'add_hostname_suffix"
       # needs to be 'true' and it will disambiguate the names.  If you
       # only want one instance, with a fixed name,
       # 'add_hostname_suffix' should be false.
+      public_ip: false
       hostname: "base"
       add_hostname_suffix: true
       hostname_suffix_separator: "-"

@@ -1,7 +1,7 @@
 #
 # MIT License
 #
-# (C) Copyright [2024] Hewlett Packard Enterprise Development LP
+# (C) Copyright 2024-2026 Hewlett Packard Enterprise Development LP
 #
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
@@ -135,6 +135,10 @@ class BladeInterconnect:
         try:
             render_data = {
                 'network_name': interconnect_config['network_name'],
+                'router_name': "%s-router" % interconnect_config[
+                    'network_name'
+                ],
+                'nat_name': "%s-nat" % interconnect_config['network_name'],
                 'config_path': "provider.blade_interconnects.%s" % key,
             }
         except KeyError as err:
