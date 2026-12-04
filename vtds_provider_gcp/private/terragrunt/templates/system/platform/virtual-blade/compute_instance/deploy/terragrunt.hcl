@@ -51,6 +51,11 @@ dependency "{{ interconnect_name }}" {
   skip_outputs = true
 }
 
+dependency "{{ interconnect_name }}_nat" {
+  config_path = find_in_parent_folders("blade-interconnect/{{ interconnect_name }}/nat/deploy")
+  skip_outputs = true
+}
+
 dependency "instance_template" {
   config_path = find_in_parent_folders("instance-template/deploy")
 
