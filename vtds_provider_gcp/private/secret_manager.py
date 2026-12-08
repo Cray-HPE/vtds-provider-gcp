@@ -1,7 +1,7 @@
 #
 # MIT License
 #
-# (C) Copyright [2024] Hewlett Packard Enterprise Development LP
+# (C) Copyright 2024-2026 Hewlett Packard Enterprise Development LP
 #
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
@@ -32,6 +32,8 @@ from vtds_base import (
     log_paths,
     run
 )
+
+from .credentials import check_credentials
 
 
 class SecretManager:
@@ -262,6 +264,7 @@ class SecretManager:
         UTF-8 encoded string.
 
         """
+        check_credentials(self.common)
         secret = self.secrets.get(name, None)
         if secret is None:
             raise ContextualError(
@@ -273,6 +276,7 @@ class SecretManager:
         """Read the value of the named secret.
 
         """
+        check_credentials(self.common)
         secret = self.secrets.get(name, None)
         if secret is None:
             raise ContextualError(

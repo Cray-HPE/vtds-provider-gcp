@@ -1,7 +1,7 @@
 #
 # MIT License
 #
-# (C) Copyright [2024] Hewlett Packard Enterprise Development LP
+# (C) Copyright 2024-2026 Hewlett Packard Enterprise Development LP
 #
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
@@ -52,6 +52,8 @@ from vtds_base.layers.provider import (
     BladeSSHConnectionSetBase,
     SecretsBase
 )
+
+from .credentials import check_credentials
 
 
 class SiteConfig(SiteConfigBase):
@@ -237,6 +239,7 @@ class BladeConnection(BladeConnectionBase):
 
         """
         self.__doc__ = BladeConnectionBase.__doc__
+        check_credentials(common)
         self.common = common
         self.b_class = blade_class
         self.instance = instance
@@ -736,8 +739,7 @@ class BladeSSHConnectionSet(BladeSSHConnectionSetBase, BladeConnectionSet):
         for wait_args in wait_args_list:
             try:
                 wait_for_popen(*wait_args)
-            # pylint: disable=broad-exception-caught
-            except Exception as err:
+            except Exception as err:  # pylint: disable=broad-exception-caught
                 errors.append(str(err))
         if errors:
             raise ContextualError(
@@ -790,8 +792,7 @@ class BladeSSHConnectionSet(BladeSSHConnectionSetBase, BladeConnectionSet):
         for wait_args in wait_args_list:
             try:
                 wait_for_popen(*wait_args)
-            # pylint: disable=broad-exception-caught
-            except Exception as err:
+            except Exception as err:  # pylint: disable=broad-exception-caught
                 errors.append(str(err))
         if errors:
             raise ContextualError(

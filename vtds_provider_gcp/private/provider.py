@@ -56,6 +56,8 @@ from .api_objects import (
 )
 from .common import Common
 from .secret_manager import SecretManager
+from .cleanup import Remover
+from .credentials import check_credentials
 
 
 # Network tag put on blades that have external IPs. The Blade
@@ -84,6 +86,7 @@ class Provider(ProviderAPI):
         self.terragrunt = Terragrunt(self.common)
         self.terragrunt_config = TerragruntConfig(self.common, self.terragrunt)
         self.secret_manager = SecretManager(self.common)
+        self.remover = Remover(self.common, self.terragrunt)
         self.stack = stack
         self.prepared = False
 
@@ -274,6 +277,7 @@ class Provider(ProviderAPI):
             interconnect_types[interconnect_type] = interconnect_config
 
     def prepare(self):
+        check_credentials(self.common)
         self.terragrunt.initialize()
         blade_classes = self.common.get('virtual_blades', None)
         for blade_class in blade_classes:
@@ -312,6 +316,7 @@ class Provider(ProviderAPI):
         self.prepared = True
 
     def validate(self):
+        check_credentials(self.common)
         if not self.prepared:
             raise ContextualError(
                 "cannot validate an unprepared provider, call prepare() first"
@@ -319,6 +324,7 @@ class Provider(ProviderAPI):
         self.terragrunt.validate()
 
     def deploy(self):
+        check_credentials(self.common)
         if not self.prepared:
             raise ContextualError(
                 "cannot deploy an unprepared provider, call prepare() first"
@@ -328,11 +334,12 @@ class Provider(ProviderAPI):
         self.__create_blade_ssh_secrets()
 
     def remove(self):
+        check_credentials(self.common)
         if not self.prepared:
             raise ContextualError(
                 "cannot deploy an unprepared provider, call prepare() first"
             )
-        self.terragrunt.remove()
+        self.remover.remove()
 
     def get_virtual_blades(self):
         return VirtualBlades(self.common)

@@ -268,6 +268,35 @@ operation and leave persistent data in an inconsistent state. If after
 you re-login, your operation continues to fail, see "Persistent Cached
 Provider Data Becomes Inconsistent" below.
 
+#### How `vtds remove` Cleans Up
+
+`vtds remove` first runs `terragrunt destroy` as usual. If that fails,
+the provider layer clears stale Terraform state locks and retries
+once. If the project is still active after that, it:
+
+- removes any liens and deletes the project with `gcloud projects delete`,
+- removes the IAM bindings configured in 'service_account_iam' for the
+  blade service account on the seed project, the organization, the
+  clusters folder and the billing account.
+
+Once everything is removed, the cached Terraform state bucket
+(`gs://<organization name>-<project base name>-tf-state`) and the local
+Terragrunt tree are deleted. If anything could not be removed, the
+state bucket is kept and `vtds remove` reports what is left; fix the
+problem and run it again. The project IDs being removed are remembered
+in `vtds-build/provider/remove-state.json` between attempts.
+
+Both behaviors can be turned off with `provider.project.remove_fallback`
+and `provider.project.remove_state` (both default to `true`). The
+`gcloud` and `gsutil` commands come from `provider.commands`.
+
+Before preparing, validating, deploying, removing or opening blade
+connections, the provider checks that the application default
+credentials of an interactive user have not expired, so that it fails
+early and clearly. The check is skipped for service accounts,
+impersonation and credentials supplied through environment variables,
+and can be turned off with `provider.project.check_credentials: false`.
+
 #### Persistent Cached Provider Data Becomes Inconsistent
 
 If the persistent cached data about your vTDS becomes inconsistent,

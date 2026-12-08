@@ -1,7 +1,7 @@
 #
 # MIT License
 #
-# (C) Copyright [2024] Hewlett Packard Enterprise Development LP
+# (C) Copyright 2024-2026 Hewlett Packard Enterprise Development LP
 #
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
@@ -170,6 +170,14 @@ class Common:
         Common.project_id = result.stdout.rstrip()
         Common.project_id = Common.project_id if Common.project_id else None
         return self.project_id
+
+    @staticmethod
+    def forget_project_id():
+        """layer private: discard the cached project ID, for example
+        after the project has been removed.
+
+        """
+        Common.project_id = None
 
     def get_zone(self):
         """Layer private: get the configured zone in which resources

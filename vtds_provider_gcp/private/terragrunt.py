@@ -1,7 +1,7 @@
 #
 # MIT License
 #
-# (C) Copyright 2024-2025 Hewlett Packard Enterprise Development LP
+# (C) Copyright 2024-2026 Hewlett Packard Enterprise Development LP
 #
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
@@ -245,7 +245,7 @@ class Terragrunt:
         dst = "terragrunt"
         self.add_subtree(src, dst)
 
-    def __run(self, subdir, operation, tag, timeout=None):
+    def __run(self, subdir, operation, tag, timeout=None, extra_args=None):
         """Run a terragrunt command in the specified sub-directory of
         the build tree capturing the output in separate output and
         error logs for later analysis.
@@ -269,7 +269,7 @@ class Terragrunt:
                         operation,
                         '--terragrunt-non-interactive',
                         '--terragrunt-provider-cache'
-                    ],
+                    ] + list(extra_args or []),
                     stdout=out, stderr=err, cwd=directory
                 ) as terragrunt:
                     time = 0
@@ -361,13 +361,19 @@ class Terragrunt:
         )
         self.__run(path, "apply", "restore")
 
-    def remove(self):
+    def remove(self, tag="remove"):
         """Run a `terragrunt destroy` operation across the Terragrunt
         / Terraform control structures in the build directory to
-        remove all resources associated with the provider layer.
+        remove all resources associated with the provider layer. A
+        failure of one module does not stop the destruction of the
+        modules that do not depend on it. The 'tag' distinguishes the
+        log files of repeated attempts.
 
         """
-        self.__run("terragrunt", "destroy", "remove")
+        self.__run(
+            "terragrunt", "destroy", tag,
+            extra_args=['--terragrunt-ignore-dependency-errors']
+        )
 
     def template_path(self, sub_path):
         """Given a sub-path in the Terragrunt templates tree, return a
