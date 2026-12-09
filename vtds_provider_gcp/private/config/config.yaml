@@ -34,6 +34,7 @@ provider:
     # should need to change.
     terragrunt: "terragrunt"
     gcloud: "gcloud"
+    gsutil: "gsutil"
     
   organization:
     # What you want to call your organization, not necessarily tied to
@@ -125,6 +126,21 @@ provider:
     # command from being able to delete the project. Only change this if
     # you are okay with that.
     deletion_policy: DELETE
+    # When 'vtds remove' cannot remove everything using Terragrunt,
+    # fall back to explicit gcloud / gsutil operations: clear stale
+    # state locks and retry, delete the project, and remove IAM
+    # bindings the blade service account holds outside the project.
+    remove_fallback: true
+    # Remove the cached Terraform state bucket (and the local
+    # Terragrunt tree) once everything else has been removed.
+    remove_state: true
+    # Before validating, deploying, removing or connecting, check that
+    # the application default credentials of an interactive user have
+    # not expired so that failures happen early and clearly. Skipped
+    # automatically for service accounts and when credentials come from
+    # the environment or impersonation. Set to false if the check gets
+    # in the way.
+    check_credentials: true
 
   blade_interconnects:
     # Blade interconnects provide the provider layer networking used
