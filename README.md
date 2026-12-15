@@ -8,18 +8,18 @@ to be built as a GCP project.
 This repo provides the code and a base configuration to deploy a vTDS
 cluster in a Google Cloud Platform (GCP) project within an existing
 Google organization. It is intended as the GCP Provider Layer for vTDS
-which is a provider and product neutral framework for building virtual
+which is a provider- and product-neutral framework for building virtual
 clusters to test and develop software. The Provider Layer defines the
 configuration structure and software implementation required to
 establish the lowest level resources needed for a vTDS cluster on a
 given host provider, in this case GCP.
 
-Each Provider Layer implementation contains provider specific code and
+Each Provider Layer implementation contains provider-specific code and
 a fully defined base configuration capable of deploying the provider
 resources of the cluster. The base configuration of the GCP Provider
-Layer implementation, defines the default settings for resources
-needed to construct a vTDS platform consisting of Ubuntu based linux
-GCP instances (Virtual Blades) connected by a GCP provided network
+Layer implementation defines the default settings for resources
+needed to construct a vTDS platform consisting of Ubuntu-based Linux
+GCP instances (Virtual Blades) connected by a GCP-provided network
 (Blade Interconnect) within a single VPC in a single GCP region. The
 Blade Interconnect and Virtual Blade configurations are provided as
 templates or base-classes on which other configurations can be
@@ -47,7 +47,7 @@ Guide section of this README.
 Canned configuration overlays for all layers of vTDS that are
 appropriate for various different applications can be found in the
 [vtds-configs](https://github.com/Cray-HPE/vtds-configs)
-GitHub repository. Canned configuration overlays that offer GCP Provider Layer specific configuration of Blade Interconnects and Virtual Blades (among other things) are available in the
+GitHub repository. Canned configuration overlays that offer GCP Provider Layer-specific configuration of Blade Interconnects and Virtual Blades (among other things) are available in the
 [layers/provider/gcp](https://github.com/Cray-HPE/vtds-configs/tree/main/layers/provider/gcp)
 sub-directory of that repository.
 
@@ -63,7 +63,7 @@ Google Cloud Platform (GCP) to implement a vTDS Provider Layer. To be
 able to use GCP, the user must have access to the resources and
 billing of a GCP Organization, must be assigned a set of roles related
 to those resources and billing and must have installed the necessary
-GCP related tools on their local system. Much of this is
+GCP-related tools on their local system. Much of this is
 administrative preparation that the user does not control. In order to
 make it possible to set up, though, it is described here.
 
@@ -87,7 +87,7 @@ use the name `vtds-systems`.
 
 Within the `vtds-systems` folder, your administrator must create a
 'seed project' for vTDS deployments. The seed project is a GCP project
-that has no compute instances and serves as a persistent well known
+that has no compute instances and serves as a persistent, well-known
 place to store vTDS system state and persistent secrets using Google
 Cloud Storage and the Google Cloud Secret Manager. This project may
 also be named anything, but for this guide we will use `vtds-seed`.
@@ -98,11 +98,11 @@ permissions needed to create, destroy and use vTDS systems. This group
 can be named anything, but for this guide we will use
 `vtds-users`, which, when fully qualified will be
 ```vtds-users@myorganization.net```
-if your organization's domain name is `myorgaization.net`. This group
+if your organization's domain name is `myorganization.net`. This group
 needs the following access roles:
 
 - On the `gcp-billing` billing account, the `vtds-users` group needs
-  to be a pricipal with the `Billing User` role.
+  to be a principal with the `Billing User` role.
 
 - At the GCP Organization level the `vtds-users` group needs the `Viewer`
   role.
@@ -159,7 +159,7 @@ Installation of the Terraform Version Manager is explained
 [here](https://github.com/tfutils/tfenv#installation).
 
 Installation of Terragrunt Version Manager is explained
-[here](https://github.com/tgenv/tgenv/blob/main/README.md#installation-wrench).
+[here](https://github.com/tgenv/tgenv/blob/main/README.md#quick-start).
 
 ### Using the GCP Provider Layer Implementation
 
@@ -205,7 +205,7 @@ Layer Implementation from GitHub:
 
 Generally speaking, there will be a canned core configuration for your
 vTDS application available in
-[the core configurations provided by vtds-configs](https://github.com/Cray-HPE/vtds-configs/tree/main/layers/provider/gcp)
+[the core configurations provided by vtds-configs](https://github.com/Cray-HPE/vtds-configs/tree/main/core-configs)
 that will already be set up to pull in the GCP Provider Layer
 Implementation, so you should be able to simply copy and modify that. Instructions for setting up to deploy your vTDS system can be found in the
 [vTDS Core Getting Started guide](https://github.com/Cray-HPE/vtds-core/blob/main/README.md#getting-started-with-vtds).
@@ -214,12 +214,12 @@ Implementation, so you should be able to simply copy and modify that. Instructio
 
 The canned core configurations generally split the Provider Layer
 configuration into two separate overlays. One that provides the
-desired application specific configuration of the layer and another
+desired application-specific configuration of the layer and another
 that provides information about the organization hosting the vTDS
 system. By decoupling organization information, these two
 configuration overlays allow multiple core configurations to share the
 same organization config for different applications, and multiple
-organizations to share the same application specific configuration
+organizations to share the same application-specific configuration
 overlay without conflict. This approach also allows an organization to
 host its organization configuration separately from the canned
 configurations. You will need to create an organization configuration
@@ -254,7 +254,7 @@ interactive users are discouraged from using service accounts, since
 they need to be protected to avoid abuse of GCP.
 
 The workaround for this when working interactively is to re-login to
-GCP if you suspect the failure is credential related and then re-run
+GCP if you suspect the failure is credential-related and then re-run
 the operation. For the most part these operations can be restarted
 safely and will then run to completion cleanly.
 
@@ -321,7 +321,7 @@ The local terraform data is located in your vTDS build tree at
 directory. While in your cluster directory run the following:
 
 ```
-rm -rf vtds_build/provider/terragrunt
+rm -rf vtds-build/provider/terragrunt
 ```
 
 to remove the data.
@@ -346,8 +346,8 @@ gsutil ls
 Look for the `-tf-state` bucket corresponding to your vTDS system. For
 example, if your organization is `hpe` and your vTDS base name is
 `openchami`, you would be looking for the bucket
-`hpe-openchami-tf-state`.  Using the URL found this way, remove the
-bucket using a comand of the form:
+`hpe-openchami-tf-state`. Using the URL found this way, remove the
+bucket using a command of the form:
 
 ```
 gsutil -m rm -r gs://hpe-openchami-tf-state/
@@ -362,7 +362,7 @@ Finally, you need to remove the project. Since there is no Terraform
 state remaining, you cannot do this using vTDS so you have to do it
 manually. This is done by finding the project ID of your vTDS
 system. Let's say we are continuing with the `openchami` project in
-the `hpe` organization, the project ID will be
+the `hpe` organization; the project ID will be
 `hpe-openchami-<suffix>` where `<suffix>` is a short random
 hexadecimal string. You can find the project using the `gcloud`
 command using a command similar to (output shown):
@@ -373,7 +373,7 @@ hpe-openchami-a608              hpe-openchami                 479454303572
 ```
 
 The first field in the output, `hpe-openchami-a608`, is the identifier
-you will use to remove the project. You can do that with a comand in
+you will use to remove the project. You can do that with a command in
 the following form:
 
 ```
@@ -402,14 +402,16 @@ within the vTDS code and use the configured version, at least one
 version of `terragrunt` and `terraform` respectively need to be
 installed on the local system. There is code to ensure that this is
 true in this layer implementation. It normally tries to install the
-`latest` version of both products.
+`latest` version of both products as the initial version, then pick up
+the configured (pinned) version using that version.
 
 Unfortunately, because of the way releases work for both terragrunt
 and terraform, occasionally the installation repositories get confused
 and the `latest` version is temporarily (sometimes for an extended
-period) unavailable. This will cause the GCP provider layer to fail
-indicating that the requested version (usually `latest`, unless you have
-changed it in your configuration) is not available.
+period) unavailable. This will cause the GCP provider layer to fail to
+set up the initial version indicating that the requested version
+(usually `latest`, unless you have changed it in your configuration)
+is not available.
 
 To work around this problem when it occurs, first, identify an
 available version of the offending product(s), then edit your core
