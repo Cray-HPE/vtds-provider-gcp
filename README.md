@@ -159,7 +159,7 @@ Installation of the Terraform Version Manager is explained
 [here](https://github.com/tfutils/tfenv#installation).
 
 Installation of Terragrunt Version Manager is explained
-[here](https://https://tgenv.github.io/tgenv/README.md#installation).
+[here](https://https://tgenv.github.io/tgenv/blob/master/README.md#installation).
 
 ### Using the GCP Provider Layer Implementation
 
