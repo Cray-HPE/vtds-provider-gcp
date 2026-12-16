@@ -141,6 +141,35 @@ provider:
     # the environment or impersonation. Set to false if the check gets
     # in the way.
     check_credentials: true
+    # Site information about externally provided services like DNS and
+    # NTP that either hosted by the provider or somewhere else entirely
+    # and are available to the Virtual Blades.
+    site:
+      # Site DNS servers by address family. If there are none in a
+      # given address family, then an empty list is configured.
+      # Otherwise a list of dictionaries with an 'address' key
+      # value pair in them. In the base config, this is a single
+      # entry with the address of metadata.google.internal for
+      # each address family.
+      dns:
+        AF_INET:
+          - address: 169.254.169.254
+        AF_INET6:
+          - address: fd20:ce::254
+      # Site NTP servers by address family. If there are none in a
+      # given address family, then an empty list is configured.
+      # Otherwise a list of dictionaries with an 'address' key
+      # value pair and a 'hostname' key value pair in them. In the base
+      # config, this is a single entry with the address of
+      # and hostname of metadata.google.internal for each address
+      # family.
+      ntp:
+        AF_INET:
+          - address: 169.254.169.254
+            hostname: metadata.google.internal
+        AF_INET6:
+          - address: fd20:ce::254
+            hostname: metadata.google.internal
 
   blade_interconnects:
     # Blade interconnects provide the provider layer networking used
